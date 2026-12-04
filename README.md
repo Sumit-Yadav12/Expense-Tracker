@@ -88,6 +88,14 @@ Open **http://127.0.0.1:8000/** in your browser.
 
 **Sumit Yadav**
 
+
+## Screenshots
+
+### Expense Tracker Dashboard
+
+![Expense Tracker Dashboard](screenshots/dashboard.png)
+
+
 - GitHub: [Sumit-Yadav12](https://github.com/Sumit-Yadav12)
 - LinkedIn: [Sumit Yadav](https://www.linkedin.com/in/sumit-yadav-b3ab13290)
 
