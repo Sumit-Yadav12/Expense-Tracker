@@ -1,0 +1,333 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>All Transactions</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #f4f7fb;
+            color: #1f2937;
+        }
+
+        header {
+            background: #172554;
+            color: white;
+            padding: 24px 7%;
+        }
+
+        header h1 {
+            margin: 0 0 8px;
+        }
+
+        header p {
+            margin: 0;
+            color: #cbd5e1;
+        }
+
+        main {
+            max-width: 1250px;
+            margin: 35px auto;
+            padding: 0 20px;
+        }
+
+        .panel {
+            background: white;
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0 3px 12px #00000008;
+        }
+
+        .topbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            flex-wrap: wrap;
+            margin-bottom: 25px;
+        }
+
+        .btn {
+            display: inline-block;
+            padding: 11px 16px;
+            border-radius: 8px;
+            text-decoration: none;
+            border: none;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        .primary {
+            background: #1d4ed8;
+            color: white;
+        }
+
+        .secondary {
+            background: #e2e8f0;
+            color: #1f2937;
+        }
+
+        .edit {
+            background: #dbeafe;
+            color: #1d4ed8;
+        }
+
+        .delete {
+            background: #fee2e2;
+            color: #dc2626;
+        }
+
+        .filters {
+            display: grid;
+            grid-template-columns: 2fr 1fr 1fr auto auto;
+            gap: 12px;
+            margin-bottom: 25px;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            font-size: 14px;
+            background: white;
+        }
+
+        .table-wrapper {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            min-width: 850px;
+            border-collapse: collapse;
+        }
+
+        th, td {
+            padding: 15px 10px;
+            text-align: left;
+            border-bottom: 1px solid #e5e7eb;
+        }
+
+        th {
+            color: #64748b;
+            font-size: 14px;
+        }
+
+        .income {
+            color: #15803d;
+            font-weight: bold;
+        }
+
+        .expense {
+            color: #dc2626;
+            font-weight: bold;
+        }
+
+        .actions {
+            display: flex;
+            gap: 7px;
+        }
+
+        .actions .btn {
+            padding: 8px 11px;
+        }
+
+        .empty {
+            text-align: center;
+            color: #64748b;
+            padding: 35px;
+        }
+
+        .count {
+            color: #64748b;
+            margin-bottom: 15px;
+        }
+
+        @media (max-width: 850px) {
+            .filters {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+
+        @media (max-width: 500px) {
+            .filters {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <h1>Expense Tracker</h1>
+    <p>All Transactions</p>
+</header>
+
+<main>
+
+    <section class="panel">
+
+        <div class="topbar">
+
+            <h2>Transaction History</h2>
+
+            <a href="{% url 'add_transaction' %}"
+               class="btn primary">
+                + Add Transaction
+            </a>
+
+        </div>
+
+        <!-- Search and Filters -->
+
+        <form method="GET" class="filters">
+
+            <input
+                type="text"
+                name="search"
+                placeholder="Search transaction title..."
+                value="{{ search_query }}"
+            >
+
+            <select name="type">
+                <option value="">All Types</option>
+
+                <option value="income"
+                    {% if selected_type == 'income' %}selected{% endif %}>
+                    Income
+                </option>
+
+                <option value="expense"
+                    {% if selected_type == 'expense' %}selected{% endif %}>
+                    Expense
+                </option>
+            </select>
+
+            <select name="category">
+                <option value="">All Categories</option>
+
+                {% for cat in categories %}
+                    <option value="{{ cat }}"
+                        {% if selected_category == cat %}selected{% endif %}>
+                        {{ cat|title }}
+                    </option>
+                {% endfor %}
+            </select>
+
+            <button type="submit" class="btn primary">
+                Apply
+            </button>
+
+            <a href="{% url 'transaction_list' %}"
+               class="btn secondary">
+                Reset
+            </a>
+
+        </form>
+
+        <p class="count">
+            Total matching transactions: {{ transactions|length }}
+        </p>
+
+        <!-- Transactions Table -->
+
+        <div class="table-wrapper">
+
+            <table>
+
+                <thead>
+                    <tr>
+                        <th>Title</th>
+                        <th>Category</th>
+                        <th>Date</th>
+                        <th>Type</th>
+                        <th>Amount</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    {% for transaction in transactions %}
+
+                    <tr>
+
+                        <td>{{ transaction.title }}</td>
+
+                        <td>{{ transaction.category|title }}</td>
+
+                        <td>{{ transaction.date|date:"d M Y" }}</td>
+
+                        <td>
+                            {{ transaction.get_transaction_types_display }}
+                        </td>
+
+                        <td>
+                            {% if transaction.transaction_types == 'income' %}
+                                <span class="income">
+                                    + ₹{{ transaction.amount|floatformat:2 }}
+                                </span>
+                            {% else %}
+                                <span class="expense">
+                                    - ₹{{ transaction.amount|floatformat:2 }}
+                                </span>
+                            {% endif %}
+                        </td>
+
+                        <td>
+                            <div class="actions">
+
+                                <a href="{% url 'edit_transaction' transaction.pk %}"
+                                   class="btn edit">
+                                    Edit
+                                </a>
+
+                                <a href="{% url 'delete_transaction' transaction.pk %}"
+                                   class="btn delete">
+                                    Delete
+                                </a>
+
+                            </div>
+                        </td>
+
+                    </tr>
+
+                    {% empty %}
+
+                    <tr>
+                        <td colspan="6" class="empty">
+                            No transactions found.
+                        </td>
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+        <br>
+
+        <a href="{% url 'dashboard' %}" class="btn secondary">
+            ← Back to Dashboard
+        </a>
+
+    </section>
+
+</main>
+
+</body>
+</html>
